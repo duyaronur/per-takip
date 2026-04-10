@@ -35,7 +35,7 @@ async function getTaskForUser(taskId: string, userId: string, role: string) {
       *,
       assignee:users!assigned_to_user_id(${userCols}),
       creator:users!created_by_user_id(${userCols}),
-      status_history:task_status_history(*, changed_by:users!changed_by_user_id(${userCols})),
+      status_history:task_status_history(*, changed_by_user:users!changed_by_user_id(${userCols})),
       comments:task_comments(*, user:users!user_id(id, full_name, role))
     `)
     .eq("id", taskId)
@@ -48,15 +48,21 @@ async function getTaskForUser(taskId: string, userId: string, role: string) {
   const { data: task } = await query.maybeSingle();
   if (!task) return null;
 
-  // Sort status_history desc, comments asc, rename assignee/creator to match client
-  const { assignee, creator, ...taskRest } = task as Record<string, unknown> & { assignee: unknown; creator: unknown };
+  // Rename keys to match client expectations
+  const { assignee, creator, status_history, ...taskRest } = task as Record<string, unknown> & {
+    assignee: unknown;
+    creator: unknown;
+    status_history: { changed_at: string }[];
+    tags: string[] | null;
+  };
   const result = {
     ...taskRest,
+    tags: (taskRest as { tags?: string[] | null }).tags ?? [],
     assignedUser: assignee,
     createdByUser: creator,
-    status_history: (task.status_history ?? []).sort(
-      (a: { created_at: string }, b: { created_at: string }) =>
-        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    statusHistory: (status_history ?? []).sort(
+      (a: { changed_at: string }, b: { changed_at: string }) =>
+        new Date(b.changed_at).getTime() - new Date(a.changed_at).getTime()
     ),
     comments: (task.comments ?? []).sort(
       (a: { created_at: string }, b: { created_at: string }) =>
@@ -177,8 +183,8 @@ export async function PATCH(
       ipAddress: getClientIp(req),
     });
 
-    const { assignee: patchAssignee, creator: patchCreator, ...patchRest } = task as Record<string, unknown> & { assignee: unknown; creator: unknown };
-    return NextResponse.json({ ...patchRest, assignedUser: patchAssignee, createdByUser: patchCreator });
+    const { assignee: patchAssignee, creator: patchCreator, ...patchRest } = task as Record<string, unknown> & { assignee: unknown; creator: unknown; tags?: string[] | null };
+    return NextResponse.json({ ...patchRest, tags: patchRest.tags ?? [], assignedUser: patchAssignee, createdByUser: patchCreator });
   } catch (error) {
     console.error("PATCH /api/tasks/[id] error:", error);
     return createErrorResponse("Sunucu hatası", 500);
