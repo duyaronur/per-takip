@@ -5,7 +5,7 @@ import { getCurrentUser } from "@/lib/auth/getCurrentUser";
 import { createErrorResponse, writeAuditLog, getClientIp } from "@/lib/api/helpers";
 
 const addCommentSchema = z.object({
-  comment: z.string().min(1, "Yorum boş olamaz").max(1000),
+  body: z.string().min(1, "Yorum boş olamaz").max(1000),
 });
 
 export async function GET(
@@ -71,7 +71,7 @@ export async function POST(
         id: crypto.randomUUID(),
         task_id: id,
         user_id: currentUser.id,
-        comment: parsed.data.comment,
+        comment: parsed.data.body,
       })
       .select("*, user:users!user_id(id, full_name, role)")
       .single();
