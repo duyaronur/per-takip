@@ -33,7 +33,8 @@ export async function GET(
 
     if (error) throw error;
 
-    return NextResponse.json(comments ?? []);
+    const mapped = (comments ?? []).map(({ comment, ...rest }: { comment: string; [key: string]: unknown }) => ({ ...rest, body: comment }));
+    return NextResponse.json(mapped);
   } catch (error) {
     console.error("GET /api/tasks/[id]/comments error:", error);
     return createErrorResponse("Sunucu hatası", 500);
@@ -87,7 +88,8 @@ export async function POST(
       ipAddress: getClientIp(req),
     });
 
-    return NextResponse.json(comment, { status: 201 });
+    const { comment: commentText, ...commentRest } = comment as { comment: string; [key: string]: unknown };
+    return NextResponse.json({ ...commentRest, body: commentText }, { status: 201 });
   } catch (error) {
     console.error("POST /api/tasks/[id]/comments error:", error);
     return createErrorResponse("Sunucu hatası", 500);

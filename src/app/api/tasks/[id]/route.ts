@@ -64,10 +64,12 @@ async function getTaskForUser(taskId: string, userId: string, role: string) {
       (a: { changed_at: string }, b: { changed_at: string }) =>
         new Date(b.changed_at).getTime() - new Date(a.changed_at).getTime()
     ),
-    comments: (task.comments ?? []).sort(
-      (a: { created_at: string }, b: { created_at: string }) =>
-        new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
-    ),
+    comments: (task.comments ?? [])
+      .sort(
+        (a: { created_at: string }, b: { created_at: string }) =>
+          new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+      )
+      .map(({ comment, ...rest }: { comment: string; [key: string]: unknown }) => ({ ...rest, body: comment })),
     _count: { comments: (task.comments ?? []).length },
   };
   return result;
