@@ -14,7 +14,8 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-RUN npm run build
+ENV NEXT_TELEMETRY_DISABLED=1
+RUN NODE_OPTIONS='--max-old-space-size=2048' npm run build
 
 # Production image, copy all the files and run next
 FROM base AS runner

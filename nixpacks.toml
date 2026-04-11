@@ -1,0 +1,12 @@
+[variables]
+NEXT_TELEMETRY_DISABLED = "1"
+NODE_ENV = "production"
+
+[phases.install]
+cmds = ["npm ci --omit=dev=false"]
+
+[phases.build]
+cmds = ["NODE_OPTIONS='--max-old-space-size=2048' npm run build"]
+
+[start]
+cmd = "node .next/standalone/server.js"
