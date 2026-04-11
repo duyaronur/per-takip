@@ -83,7 +83,7 @@ export async function POST(
       entityType: "task_comment",
       entityId: comment.id,
       action: "comment.created",
-      newValues: { task_id: id, comment: parsed.data.comment },
+      newValues: { task_id: id, comment: parsed.data.body },
       ipAddress: getClientIp(req),
     });
 
